@@ -92,6 +92,20 @@ cutover-ops verify \
 
 ---
 
+## Runnable Examples
+
+End-to-end runnable scripts and sample output are available in [`examples/`](examples/):
+
+- [`examples/demo.sh`](examples/demo.sh) — Bash demo script (generates a cutover plan, records a pre-cutover baseline, and verifies post-cutover in a temporary directory)
+- [`examples/demo.ps1`](examples/demo.ps1) — Windows PowerShell equivalent
+- [`examples/sample-signoff.md`](examples/sample-signoff.md) — Real generated Markdown cutover sign-off report
+
+```bash
+./examples/demo.sh
+```
+
+---
+
 ## Development
 
 ```bash
