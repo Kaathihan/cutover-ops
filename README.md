@@ -1,8 +1,17 @@
 # cutover-ops
 
+[![CI](https://github.com/Kaathihan/cutover-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/Kaathihan/cutover-ops/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Kaathihan/cutover-ops/actions/workflows/codeql.yml/badge.svg)](https://github.com/Kaathihan/cutover-ops/actions/workflows/codeql.yml)
+
 **Network & Firewall Cutover Pre-Flight + Live Rollback Validator** for MSP weekend and maintenance cutovers.
 
 `cutover-ops` is a zero-dependency (Python 3.11+ stdlib only) CLI that fingerprints critical network, DNS, HTTP/HTTPS, and TLS endpoints **before** a maintenance cutover, re-validates them **after** the cutover, flags exact regressions (newly failing endpoints, IP changes, latency spikes >2x, HTTP status/TLS subject shifts), and produces a client-ready **Cutover Sign-Off Markdown report**.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
+  <img alt="cutover-ops terminal preview" src="assets/hero-light.svg" width="880">
+</picture>
 
 ## Workflow
 
@@ -68,6 +77,20 @@ cutover-ops verify \
 | `0` | `PASS` or `WARN` (no critical failures) |
 | `1` | CLI usage, missing file, or invalid plan/baseline JSON |
 | `2` | `ROLLBACK_RECOMMENDED` (one or more critical targets failed) |
+
+## Field Use Cases
+
+### 1. Weekend Firewall & WAN Cutover Go/No-Go Validation
+- **Scenario:** An MSP is replacing a client's perimeter firewall during a Saturday maintenance window and needs an automated go/no-go gate for VPN, ERP, DNS, and TLS endpoints.
+- **Command:** `cutover-ops record --plan cutover.json --out baseline.json` (before) -> `cutover-ops verify --plan cutover.json --baseline baseline.json --md signoff.md --json result.json` (after)
+- **Outcome:** Fingerprints pre-cutover endpoints, re-checks them concurrently post-cutover, exits with code `2` (`ROLLBACK_RECOMMENDED`) if any critical target fails, or produces a client-ready `signoff.md` report on `PASS`.
+
+### 2. Catching Silent Latency Spikes & TLS Subject Shifts After Routing Changes
+- **Scenario:** After a BGP or SD-WAN failover test, endpoints still return HTTP 200, but users complain of sluggishness or unexpected proxy certificates.
+- **Command:** `cutover-ops verify --plan cutover.json --baseline baseline.json --md signoff.md`
+- **Outcome:** Surfaces `WARN` anomalies for >2x latency regressions, resolved IP shifts, or TLS subject/expiry changes even when basic connectivity succeeds.
+
+---
 
 ## Development
 
